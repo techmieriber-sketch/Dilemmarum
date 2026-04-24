@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dilemmarum – digitalt dialogrum</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#4a3560" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --lilla-moerk: #2d1f3a;
+      --lilla-kort: #3d2d4f;
+      --lilla-kant: #6b5480;
+      --lilla-lys: #d4b8f0;
+      --lilla-lys-mjuk: #b89fd4;
+      --gra-lys: #d8cce8;
+      --gra-tekst: #a898bc;
+      --tekst: #f5ebe3;
+      --tekst-kream: #e8dcc8;
+      --guld-lys: #f5e6c8;
+      --guld-mid: #d4af37;
+      --guld-dyp: #a67c1a;
+      --guld-glans: #fff8e7;
+      --line: rgba(212, 175, 55, 0.18);
+      --line-mjuk: rgba(196, 168, 232, 0.14);
+      --surface-1: linear-gradient(155deg, rgba(62, 48, 82, 0.88) 0%, rgba(48, 36, 64, 0.9) 100%);
+      --surface-2: linear-gradient(160deg, rgba(55, 42, 72, 0.94) 0%, rgba(42, 32, 58, 0.96) 50%, rgba(50, 38, 68, 0.92) 100%);
+      --radius-pad: 20px;
+      --shadow-soft: 0 14px 44px rgba(25, 12, 35, 0.28), 0 0 0 1px rgba(212, 175, 55, 0.08) inset;
+      --skygge-kort: var(--shadow-soft);
+      --skygge-knap: 0 2px 8px rgba(40, 20, 55, 0.35);
+      --skygge-knap-hover: 0 6px 24px rgba(212, 175, 55, 0.28);
+      --guld-tekst: linear-gradient(
+        185deg,
+        var(--guld-glans) 0%,
+        var(--guld-lys) 18%,
+        var(--guld-mid) 45%,
+        var(--guld-dyp) 72%,
+        #c9a227 88%,
+        var(--guld-lys) 100%
+      );
+      --guld-tekst-h1: linear-gradient(
+        188deg,
+        #fffef8 0%,
+        #fff4d2 14%,
+        #f8e8bc 30%,
+        #e8c547 48%,
+        #d4af37 58%,
+        #f2d56a 72%,
+        #fff9ec 88%,
+        #fffcf2 100%
+      );
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: #453058;
+      background-image:
+        radial-gradient(ellipse 110% 80% at 50% -25%, rgba(190, 150, 230, 0.22), transparent 55%),
+        radial-gradient(ellipse 90% 60% at 100% 80%, rgba(120, 70, 160, 0.28), transparent 50%),
+        radial-gradient(ellipse 85% 55% at 0% 75%, rgba(100, 60, 140, 0.22), transparent 48%),
+        linear-gradient(130deg, #5c4080 0%, #4a3560 22%, #614878 48%, #3f2d52 72%, #524068 100%);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 400% 400%;
+      background-attachment: fixed;
+      color: var(--tekst);
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      animation: chokoLilla 22s ease-in-out infinite;
+    }
+
+    @keyframes chokoLilla {
+      0%,
+      100% {
+        background-position: 0% 0%, 0% 0%, 0% 0%, 0% 42%;
+      }
+      50% {
+        background-position: 0% 0%, 0% 0%, 0% 0%, 100% 58%;
+      }
+    }
+
+    body.dilemma-modal-open {
+      overflow: hidden;
+    }
+
+    /* Kompakt layout: ét tema pr. kolonne på bred skærm; 2 rækker ≤980px; mobil ≤620px */
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0.65rem 0.9rem 0.55rem;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .page-header {
+      text-align: center;
+      margin-bottom: 0;
+      padding: 0 0 0.45rem;
+      border-bottom: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+
+    h1 {
+      font-family: "Cormorant Garamond", "Times New Roman", serif;
+      font-size: clamp(2rem, 3.2vw, 2.7rem);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1.12;
+      margin: 0 0 0.15rem;
+      text-wrap: balance;
+    }
+
+    @keyframes guldTekstSkin {
+      0%,
+      100% {
+        background-position: 42% 28%;
+      }
+      50% {
+        background-position: 58% 38%;
+      }
+    }
+
+    .subtitle {
+      color: var(--tekst-kream);
+      margin: 0 auto;
+      max-width: 26rem;
+      font-size: 0.9rem;
+      line-height: 1.25;
+      font-weight: 400;
+    }
+
+    .card {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 0.75rem 0.85rem;
+      margin-top: 0.55rem;
+      margin-bottom: 0;
+      box-shadow: var(--skygge-kort);
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+
+    .label {
+      letter-spacing: 0.02em;
+      font-size: 0.58rem;
+      font-weight: 500;
+      color: var(--gra-lys);
+      margin-bottom: 0.15rem;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .card > .label {
+      font-family: "Cormorant Garamond", "Times New Roman", serif;
+      font-size: clamp(1rem, 1.5vw, 1.18rem);
+      letter-spacing: 0.035em;
+      text-transform: none;
+      font-weight: 700;
+      margin: 0 auto 0.55rem;
+      max-width: 22rem;
+      line-height: 1.15;
+    }
+
+    .theme-board {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-rows: auto;
+      grid-template-areas: "pos-tl pos-tr pos-center pos-left pos-right";
+      gap: 0.5rem;
+      margin: 0 auto;
+      width: 100%;
+      max-width: 68rem;
+      flex: 1 1 auto;
+      min-height: 0;
+      align-content: start;
+      justify-content: center;
+      align-items: stretch;
+    }
+
+    .theme-card--pos-top-left {
+      grid-area: pos-tl;
+    }
+
+    .theme-card--pos-top-right {
+      grid-area: pos-tr;
+    }
+
+    .theme-card--pos-left {
+      grid-area: pos-left;
+    }
+
+    .theme-card--pos-right {
+      grid-area: pos-right;
+    }
+
+    .theme-card {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.28rem;
+      min-width: 0;
+      padding: 0.6rem 0.55rem;
+      background: var(--surface-1);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow:
+        0 4px 20px rgba(25, 12, 35, 0.2),
+        inset 0 1px 0 rgba(255, 236, 200, 0.06);
+    }
+
+    .theme-card--pos-center {
+      grid-area: pos-center;
+      padding: 0.6rem 0.55rem;
+      gap: 0.28rem;
+      border-radius: 12px;
+      background: linear-gradient(165deg, rgba(72, 55, 95, 0.92) 0%, rgba(55, 42, 75, 0.95) 100%);
+      border-color: rgba(212, 175, 55, 0.35);
+      box-shadow:
+        0 0 0 1px rgba(212, 175, 55, 0.12),
+        0 8px 28px rgba(25, 12, 35, 0.28),
+        inset 0 1px 0 rgba(255, 236, 200, 0.1);
+    }
+
+    .theme-title {
+      font-family: "Cormorant Garamond", "Times New Roman", serif;
+      text-align: center;
+      font-size: clamp(0.98rem, 1.25vw, 1.18rem);
+      font-weight: 700;
+      letter-spacing: 0.025em;
+      line-height: 1.08;
+    }
+
+    .theme-subtitle {
+      text-align: center;
+      font-size: 0.72rem;
+      line-height: 1.25;
+      color: var(--tekst-kream);
+      opacity: 0.92;
+    }
+
+    .theme-button {
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.45rem 0.55rem;
+      min-height: 36px;
+      border-radius: 10px;
+      border: 1px solid rgba(212, 175, 55, 0.42);
+      cursor: pointer;
+      background: linear-gradient(180deg, rgba(55, 42, 72, 0.95) 0%, rgba(40, 30, 55, 0.98) 100%);
+      color: var(--guld-lys);
+      margin-top: 0.1rem;
+      box-shadow: 0 2px 10px rgba(25, 12, 35, 0.25);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .theme-button:hover {
+        transform: translateY(-1px);
+        border-color: rgba(244, 220, 160, 0.55);
+        background: linear-gradient(180deg, rgba(70, 55, 90, 0.98) 0%, rgba(48, 38, 68, 1) 100%);
+        color: var(--guld-glans);
+        box-shadow: 0 6px 20px rgba(40, 20, 55, 0.35);
+      }
+    }
+
+    .theme-button:focus-visible {
+      outline: 2px solid var(--guld-mid);
+      outline-offset: 3px;
+    }
+
+    .theme-button:active {
+      transform: translateY(0);
+    }
+
+    .theme-button.active {
+      border-color: rgba(212, 175, 55, 0.65);
+      background: linear-gradient(180deg, rgba(90, 70, 45, 0.45) 0%, rgba(55, 42, 72, 0.95) 100%);
+      box-shadow:
+        0 0 0 1px rgba(212, 175, 55, 0.2),
+        0 4px 18px rgba(212, 175, 55, 0.12);
+      color: var(--guld-glans);
+    }
+
+    .theme-status {
+      margin: 0.2rem 0 0;
+      text-align: center;
+      font-size: 0.68rem;
+      font-weight: 500;
+      line-height: 1.15;
+      color: var(--lilla-lys-mjuk);
+      padding: 0.1rem 0.35rem 0;
+      border-radius: 0;
+      background: transparent;
+      border: none;
+    }
+
+    .theme-button.active + .theme-status {
+      color: var(--guld-lys);
+    }
+
+    .content-meta {
+      text-align: center;
+      margin-top: 0.6rem;
+      padding-top: 0.55rem;
+      border-top: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+
+    .current-theme {
+      font-family: "Cormorant Garamond", "Times New Roman", serif;
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: 0.035em;
+      line-height: 1.15;
+    }
+
+    .theme-hint {
+      margin: 0.25rem auto 0;
+      font-size: 0.7rem;
+      line-height: 1.2;
+      color: var(--gra-lys);
+      opacity: 0.88;
+      max-width: 22rem;
+    }
+
+    .current-theme,
+    .card > .label,
+    .dilemma-modal-top .label,
+    .framework strong {
+      background-image: var(--guld-tekst);
+      background-size: 100% 155%;
+      background-position: center 35%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 1px 3px rgba(28, 16, 12, 0.55));
+    }
+
+    h1,
+    .theme-title {
+      background-image: var(--guld-tekst-h1);
+      background-size: 135% 200%;
+      background-position: 45% 32%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      -webkit-text-stroke: 0.55px rgba(95, 70, 35, 0.22);
+      paint-order: stroke fill;
+      filter:
+        drop-shadow(0 2px 6px rgba(22, 12, 10, 0.4))
+        drop-shadow(0 0 18px rgba(255, 248, 225, 0.85))
+        drop-shadow(0 0 38px rgba(236, 200, 100, 0.55))
+        drop-shadow(0 0 72px rgba(212, 175, 55, 0.28));
+      animation: guldTekstSkin 7s ease-in-out infinite;
+    }
+
+    .dilemma {
+      font-size: clamp(1.08rem, 1.8vw, 1.28rem);
+      line-height: 1.52;
+      max-width: 42rem;
+      margin: 0 auto 4px;
+      text-align: center;
+      font-weight: 400;
+      color: var(--tekst-kream);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 0.55rem;
+      justify-content: flex-start;
+      margin-top: 1.35rem;
+    }
+
+    button.control-button {
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 0.6rem 1rem;
+      min-height: 42px;
+      border-radius: 10px;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      cursor: pointer;
+      background: linear-gradient(175deg, #f0d78c 0%, #d4af37 38%, #b8941f 100%);
+      color: #2a1f24;
+      box-shadow: var(--skygge-knap);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, opacity 0.18s ease, border-color 0.18s ease;
+    }
+
+    button.control-button.secondary {
+      background: transparent;
+      color: var(--guld-lys);
+      border: 1px solid rgba(212, 175, 55, 0.38);
+      box-shadow: none;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      button.control-button:hover {
+        transform: translateY(-1px);
+        box-shadow: var(--skygge-knap-hover);
+        border-color: rgba(255, 236, 200, 0.55);
+      }
+
+      button.control-button.secondary:hover {
+        background: rgba(212, 175, 55, 0.1);
+        border-color: rgba(212, 175, 55, 0.55);
+        color: var(--guld-glans);
+      }
+    }
+
+    button.control-button:focus-visible {
+      outline: 2px solid var(--guld-mid);
+      outline-offset: 3px;
+    }
+
+    button.control-button:active {
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      body {
+        animation: none;
+      }
+
+      h1,
+      .theme-title {
+        animation: none;
+      }
+
+      .card,
+      .theme-button,
+      button.control-button,
+      .dilemma-modal-panel {
+        transition: none;
+      }
+
+      button.control-button:hover,
+      .theme-button:hover {
+        transform: none;
+      }
+    }
+
+    .dilemma-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem 1rem;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      background: rgba(35, 22, 48, 0.58);
+      backdrop-filter: blur(10px);
+    }
+
+    .dilemma-modal-backdrop--open {
+      display: flex;
+    }
+
+    .dilemma-modal-panel {
+      position: relative;
+      width: 100%;
+      max-width: 34rem;
+      max-height: min(90vh, 42rem);
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-pad);
+      padding: 1.4rem 1.35rem 1.45rem;
+      box-shadow:
+        0 24px 50px rgba(25, 12, 35, 0.4),
+        0 0 0 1px rgba(212, 175, 55, 0.12);
+      animation: dilemmaModalIn 0.3s ease-out;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .dilemma-modal-panel {
+        animation: none;
+      }
+    }
+
+    @keyframes dilemmaModalIn {
+      from {
+        opacity: 0;
+        transform: scale(0.97) translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .dilemma-modal-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .dilemma-modal-top .label {
+      margin-bottom: 0;
+      text-align: left;
+      flex: 1;
+      font-family: "Cormorant Garamond", "Times New Roman", serif;
+      font-size: clamp(1.05rem, 2.2vw, 1.28rem);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .dilemma-modal-close {
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      min-height: 40px;
+      border-radius: 10px;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      cursor: pointer;
+      background: rgba(45, 35, 60, 0.9);
+      color: var(--guld-lys);
+      flex-shrink: 0;
+      line-height: 1.2;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .dilemma-modal-close:hover {
+        border-color: rgba(212, 175, 55, 0.55);
+        color: var(--guld-glans);
+      }
+    }
+
+    .dilemma-modal-panel .dilemma {
+      margin: 0;
+      text-align: left;
+    }
+
+    .dilemma-modal-panel .controls {
+      margin-top: 0.25rem;
+    }
+
+    .framework {
+      display: none;
+      margin-top: 0.4rem;
+      background: var(--surface-1);
+      border: 1px solid var(--line-mjuk);
+      border-radius: 12px;
+      padding: 1rem 1.05rem;
+      line-height: 1.55;
+      color: var(--tekst-kream);
+    }
+
+    .framework strong {
+      font-family: "Cormorant Garamond", "Times New Roman", serif;
+      display: block;
+      margin-bottom: 2px;
+      font-size: clamp(1.12rem, 1.9vw, 1.28rem);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .framework ul {
+      margin: 12px 0 0;
+      padding-left: 1.1em;
+    }
+
+    .framework li {
+      margin-bottom: 0.35em;
+    }
+
+    .framework li::marker {
+      color: var(--lilla-lys-mjuk);
+    }
+
+    .footer {
+      margin: 0.55rem auto 0;
+      padding: 0.45rem 0.5rem 0;
+      font-size: 0.68rem;
+      color: var(--gra-lys);
+      opacity: 0.85;
+      text-align: center;
+      line-height: 1.25;
+      max-width: 26rem;
+      border-top: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+
+    .forside-nulstil {
+      position: fixed;
+      right: max(0.65rem, env(safe-area-inset-right, 0px));
+      bottom: max(0.55rem, env(safe-area-inset-bottom, 0px));
+      z-index: 100;
+      font-size: 0.82rem;
+      padding: 0.5rem 0.75rem;
+      min-height: 40px;
+      box-shadow: 0 4px 18px rgba(25, 12, 35, 0.35);
+    }
+
+    @media (max-width: 980px) {
+      .theme-board {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-rows: auto auto;
+        grid-template-areas:
+          "pos-tl pos-center pos-tr"
+          "pos-left pos-center pos-right";
+        max-width: 100%;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .container {
+        padding: 0.5rem;
+      }
+
+      .theme-board {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto auto auto;
+        grid-template-areas:
+          "pos-center pos-center"
+          "pos-tl pos-tr"
+          "pos-left pos-right";
+        gap: 0.45rem;
+        max-width: 100%;
+      }
+
+      .theme-card,
+      .theme-card--pos-center {
+        padding: 0.55rem 0.45rem;
+      }
+
+      .theme-title {
+        font-size: 1rem;
+      }
+
+      .theme-subtitle {
+        font-size: 0.7rem;
+      }
+    }
+
+    @media (max-height: 820px) and (min-width: 981px) {
+      .page-header {
+        padding-bottom: 0.35rem;
+      }
+
+      .subtitle {
+        font-size: 0.85rem;
+      }
+
+      .footer {
+        font-size: 0.65rem;
+      }
+    }
+
+    .theme-board {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(220px, 0.9fr) minmax(0, 1fr) !important;
+      grid-template-rows: auto auto auto !important;
+      grid-template-areas:
+        "pos-tl . pos-tr"
+        ". pos-center ."
+        "pos-left . pos-right" !important;
+      gap: 0.55rem 0.7rem !important;
+      margin: 0 auto !important;
+      width: 100% !important;
+      max-width: 60rem !important;
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      align-content: center !important;
+      justify-content: center !important;
+      align-items: stretch !important;
+    }
+
+    .theme-card--pos-top-left {
+      grid-area: pos-tl !important;
+    }
+
+    .theme-card--pos-top-right {
+      grid-area: pos-tr !important;
+    }
+
+    .theme-card--pos-center {
+      grid-area: pos-center !important;
+    }
+
+    .theme-card--pos-left {
+      grid-area: pos-left !important;
+    }
+
+    .theme-card--pos-right {
+      grid-area: pos-right !important;
+    }
+
+    @media (max-width: 980px) {
+      .theme-board {
+        grid-template-columns: 1fr 1fr !important;
+        grid-template-areas:
+          "pos-tl pos-tr"
+          "pos-center pos-center"
+          "pos-left pos-right" !important;
+        max-width: 44rem !important;
+        align-content: start !important;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .theme-board {
+        grid-template-columns: 1fr 1fr !important;
+        grid-template-areas:
+          "pos-tl pos-tr"
+          "pos-center pos-center"
+          "pos-left pos-right" !important;
+        gap: 0.45rem !important;
+        max-width: 100% !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header class="page-header">
+      <h1>Dilemmarum</h1>
+      <p class="subtitle">
+        Et digitalt dialogrum om ligestilling, køn og normer
+      </p>
+    </header>
+
+    <div class="card">
+      <div class="theme-board">
+        <div class="theme-card theme-card--pos-top-left">
+          <div class="theme-title">Ligestilling i samfundet</div>
+          <div class="theme-subtitle">Rettigheder, pligter, social baggrund, etnicitet og reel ligestilling</div>
+          <button id="themeButton-ligestillingISamfundet" class="theme-button" type="button" onclick="drawFromScope('ligestillingISamfundet')">Træk dilemma</button>
+          <p id="status-ligestillingISamfundet" class="theme-status" role="status" aria-live="polite">—</p>
+        </div>
+
+        <div class="theme-card theme-card--pos-top-right">
+          <div class="theme-title">Køn, normer og sprog</div>
+          <div class="theme-subtitle">Identitet, sprog, kønsroller og forestillinger om mænd og kvinder</div>
+          <button id="themeButton-koenNormerSprog" class="theme-button active" type="button" onclick="drawFromScope('koenNormerSprog')">Træk dilemma</button>
+          <p id="status-koenNormerSprog" class="theme-status" role="status" aria-live="polite">—</p>
+        </div>
+
+        <div class="theme-card theme-card--pos-center">
+          <div class="theme-title">Alle temaer</div>
+          <div class="theme-subtitle">Træk på tværs af alle 30 dilemmaer</div>
+          <button id="themeButton-alle" class="theme-button" type="button" onclick="drawFromScope('alle')">Træk dilemma</button>
+          <p id="status-alle" class="theme-status" role="status" aria-live="polite">—</p>
+        </div>
+
+        <div class="theme-card theme-card--pos-left">
+          <div class="theme-title">Familie, hverdagsliv og relationer</div>
+          <div class="theme-subtitle">Rollefordeling, barsel, grænser, tryghed og forventninger</div>
+          <button id="themeButton-familieHverdagslivRelationer" class="theme-button" type="button" onclick="drawFromScope('familieHverdagslivRelationer')">Træk dilemma</button>
+          <p id="status-familieHverdagslivRelationer" class="theme-status" role="status" aria-live="polite">—</p>
+        </div>
+
+        <div class="theme-card theme-card--pos-right">
+          <div class="theme-title">Uddannelse, arbejde og muligheder</div>
+          <div class="theme-subtitle">Uddannelsesvalg, job, løn, ledelse og adgang til muligheder</div>
+          <button id="themeButton-uddannelseArbejdeMuligheder" class="theme-button" type="button" onclick="drawFromScope('uddannelseArbejdeMuligheder')">Træk dilemma</button>
+          <p id="status-uddannelseArbejdeMuligheder" class="theme-status" role="status" aria-live="polite">—</p>
+        </div>
+      </div>
+
+      <div class="content-meta">
+        <div id="currentTheme" class="current-theme">
+          Aktivt tema: Køn, normer og sprog
+        </div>
+        <p class="theme-hint">Dilemmet vises i en rude med det samme, når du trækker.</p>
+      </div>
+    </div>
+
+    <div class="footer">
+      Bruges til dialog og refleksion – ikke til at finde rigtige eller forkerte svar.
+    </div>
+  </div>
+
+  <button
+    type="button"
+    class="control-button secondary forside-nulstil"
+    onclick="resetDilemma()"
+  >
+    Nulstil
+  </button>
+
+  <div
+    id="dilemmaModal"
+    class="dilemma-modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="dilemmaModalLabel"
+    aria-hidden="true"
+    onclick="if (event.target === this) { closeDilemmaModal(); }"
+  >
+    <div class="dilemma-modal-panel" onclick="event.stopPropagation();">
+      <div class="dilemma-modal-top">
+        <div class="label" id="dilemmaModalLabel">Dilemma</div>
+        <button type="button" class="dilemma-modal-close" aria-label="Luk rude" onclick="closeDilemmaModal()">Luk</button>
+      </div>
+      <div id="dilemmaText" class="dilemma" aria-live="polite">
+        Klik på et tema for at trække et dilemma.
+      </div>
+      <div class="controls">
+        <button type="button" class="control-button" onclick="drawFromScope(activeScopeKey)">Træk nyt dilemma</button>
+        <button type="button" class="control-button secondary" onclick="toggleHelp()">Vis/skjul samtalehjælp</button>
+      </div>
+      <div id="helpBox" class="framework" style="display: none">
+        <strong>Hjælp til samtalen</strong>
+        <div id="helpContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const themes = {
+      koenNormerSprog: {
+        title: "Køn, normer og sprog",
+        dilemmas: [
+          {
+            text: "Er ligestilling vigtigt for unge mænd? Hvorfor?",
+            help: [
+              "Spørgsmålet handler ikke kun om kvinder. Prøv at overveje, om unge mænd også møder forventninger, som kan være svære at leve op til.",
+              "Eksempel: Skal unge mænd altid være hårde, klare sig selv, ikke vise følelser eller vælge bestemte fag?",
+              "Nogle vil mene, at ligestilling også handler om, at unge mænd skal have frihed til at være mere end én type mand.",
+              "Andre vil måske sige, at mænd stadig generelt har flest fordele. Begge synspunkter kan være en del af samtalen.",
+              "Opfølgning: Hvad ville unge mænd miste eller vinde, hvis man tog ligestilling mere alvorligt?"
+            ]
+          },
+          {
+            text: "Bedemænd og sygeplejerske – hvilken betydning har sproget for ligestilling, kultur og fordomme?",
+            help: [
+              "Her handler det om, at nogle jobtitler lyder mandlige og andre kvindelige, selv om begge køn godt kan have jobbet.",
+              "Eksempel: Når man hører ordet 'bedemand', forestiller mange sig måske en mand. Når man hører 'sygeplejerske', forestiller mange sig måske en kvinde.",
+              "Tænk over, om sproget kan påvirke, hvem man forestiller sig passer til et job – og om det kan påvirke unges valg.",
+              "I kan også tale om, om der findes ord på jeres uddannelser eller i jeres branche, som lyder meget kønnede.",
+              "Opfølgning: Gør det en forskel for ligestillingen, hvad vi kalder et fag eller en stilling?"
+            ]
+          },
+          {
+            text: "Hvis ligestilling ikke er kampen mellem mænd og kvinder – hvad er det så?",
+            help: [
+              "Spørgsmålet prøver at åbne for, at ligestilling måske ikke handler om køn mod køn, men om muligheder, normer og rettigheder.",
+              "Et eksempel kunne være, at både unge mænd og unge kvinder kan blive begrænset af forventninger til, hvordan de skal være.",
+              "Nogle vil se ligestilling som et fælles ansvar. Andre vil mene, at nogle grupper stadig har flere udfordringer end andre.",
+              "I kan tale om, om ligestilling handler mest om respekt, frihed, fordeling af ansvar eller lige muligheder.",
+              "Opfølgning: Hvis ligestilling er et fælles projekt, hvem har så ansvaret for at få det til at fungere?"
+            ]
+          },
+          {
+            text: "Hvorfor tror du, at nogle unge følger profiler på sociale medier, som taler meget om 'rigtige mænd', status og kontrol?",
+            help: [
+              "Her handler det om, hvorfor den slags indhold kan virke spændende eller troværdigt for nogle unge.",
+              "Tænk over, om det kan hænge sammen med usikkerhed, ønsket om succes, behov for fællesskab eller det at få meget klare svar.",
+              "Et eksempel kunne være profiler, der siger, at mænd altid skal være hårde, bestemme og aldrig vise svaghed.",
+              "I kan også tale om, hvorfor den slags indhold ofte får meget opmærksomhed: provokation, selvsikker stil, penge, status og algoritmer.",
+              "Man kan godt forstå, hvorfor nogle bliver tiltrukket af budskabet, uden at man behøver være enig i det.",
+              "Opfølgning: Hvad kan være problemet, hvis unge får deres syn på køn og relationer fra profiler, der taler meget om dominans og kontrol?"
+            ]
+          },
+          {
+            text: "Tøsedreng, Drengepige - hvad betyder det, at vi bruger kønsladede ord i vores vurdering af andre mennesker?",
+            help: [
+              "Spørgsmålet handler om, hvordan sprog ikke bare beskriver, men også dømmer mennesker.",
+              "Tænk over, hvad der sker, når man bruger køn som målestok for, om nogen er forkerte, svage, mærkelige eller anderledes.",
+              "Et eksempel: Hvis en ung mand bliver kaldt tøsedreng, eller en ung kvinde bliver kaldt drengepige, hvad er det så for en norm, de bliver målt op imod?",
+              "I kan også tale om, om sådanne ord kan få folk til at ændre adfærd for at passe bedre ind.",
+              "Opfølgning: Hvad gør de her ord ved vores forestillinger om, hvordan en rigtig ung mand eller ung kvinde skal være?"
+            ]
+          },
+          {
+            text: "Der bliver talt meget om, at måden vi taler om hinanden på kan være kønsdiskriminerende. Hvilke eksempler kan I komme i tanke om?",
+            help: [
+              "Her skal I tage udgangspunkt i ord og vendinger fra hverdagen.",
+              "Tænk på ord som bruges om unge mænd, unge kvinder, mænd og kvinder – og om nogle af dem er mere dømmende end andre.",
+              "Et eksempel kunne være forskel på, hvordan man taler om en selvsikker ung mand og en selvsikker ung kvinde – eller om en seksuelt aktiv mand og kvinde.",
+              "I kan også tænke på skole, arbejdsplads, sociale medier, sport og fritid.",
+              "Opfølgning: Hvornår bliver sprog bare en joke – og hvornår bliver det faktisk diskriminerende?"
+            ]
+          },
+          {
+            text: "Er nutidens feminister ikke bare ude på at få flere rettigheder end mænd eller hvad?",
+            help: [
+              "Spørgsmålet er skarpt formuleret, så det er vigtigt at undersøge, hvad folk egentlig mener, når de siger feminisme.",
+              "Nogle forbinder feminisme med ligestilling. Andre forbinder det med konflikt, vrede eller særlige krav.",
+              "Et eksempel: Kan man godt være feminist og samtidig mene, at mænd også bliver ramt af kønsroller?",
+              "I kan også tale om, hvorfor ordet feminist skaber så stærke reaktioner hos nogle.",
+              "Opfølgning: Handler modstanden mod feminisme om selve sagen – eller om den måde feminisme bliver opfattet på?"
+            ]
+          },
+          {
+            text: "Hvad er det vigtigste for dig, når vi snakker om ligestilling?",
+            help: [
+              "Det her spørgsmål samler det hele og giver plads til jeres egne prioriteringer.",
+              "Tænk over, om det vigtigste for dig handler om respekt, sprog, løn, uddannelse, familieliv, frihed, tryghed eller muligheder.",
+              "Et eksempel: Nogle vil sige lige muligheder. Andre vil sige frihed fra kønsroller. Andre igen vil sige respekt i hverdagen.",
+              "Det er også okay, hvis det vigtigste for dig handler om noget, der ligger tæt på dit eget liv og dine egne erfaringer.",
+              "Opfølgning: Hvad ville du selv have mest lyst til at ændre, hvis du kunne ændre én ting i forhold til ligestilling?"
+            ]
+          },
+          {
+            text: "En person i klassen siger, at de er non-binær og ikke vil kaldes han eller hun. Er det rimeligt, at andre skal ændre deres sprog for at tage hensyn til det?",
+            help: [
+              "Spørgsmålet handler om identitet, respekt og sprog i hverdagen.",
+              "Tænk over, hvad det betyder for et menneske at blive omtalt på en måde, som føles forkert – og hvor svært eller let det er for andre at ændre deres sprog.",
+              "Nogle vil mene, at det er almindelig respekt at prøve at bruge de ord, en person ønsker om sig selv.",
+              "Andre vil måske sige, at det føles uvant eller svært, hvis man ikke er vant til at tænke over køn på den måde.",
+              "I kan også tale om forskellen på at begå fejl og på bevidst ikke at ville tage hensyn.",
+              "Opfølgning: Hvor går grænsen mellem hensyn til andre og ens egen oplevelse af, hvad der føles naturligt at sige?"
+            ]
+          },
+          {
+            text: "Hvis en person ikke føler sig som hverken mand eller kvinde, skal samfundet så indrette sig mere efter det – for eksempel i sprog, omklædningsrum og formularer?",
+            help: [
+              "Her handler det om, hvordan samfundet møder mennesker, som ikke passer ind i de to mest almindelige kønskategorier.",
+              "Tænk over, hvad der kan være svært ved kun at have løsninger, der tager udgangspunkt i mand eller kvinde.",
+              "Eksempler kan være omklædningsrum, toiletter, registrering i systemer, tiltaleformer og spørgsmål i formularer.",
+              "Nogle vil mene, at samfundet skal kunne rumme flere måder at være menneske på. Andre vil mene, at det bliver for besværligt at ændre etablerede systemer.",
+              "I kan også tale om, hvem der betaler prisen, hvis samfundet ikke ændrer sig: flertallet eller den enkelte, som falder udenfor normen.",
+              "Opfølgning: Hvornår er en ændring rimelig hensyntagen – og hvornår opleves den som for stor?"
+            ]
+          }
+        ]
+      },
+
+      uddannelseArbejdeMuligheder: {
+        title: "Uddannelse, arbejde og muligheder",
+        dilemmas: [
+          {
+            text: "Hvad tror du er grunden til, at så få unge kvinder vælger at blive langturschauffør, murer eller mekaniker?",
+            help: [
+              "Her handler det om uddannelsesvalg og forestillinger om, hvilke fag der passer til hvem.",
+              "Tænk over, om det handler om interesse, opdragelse, rollemodeller, miljø, forventninger eller frygt for at skille sig ud.",
+              "Eksempel: Hvis man næsten kun ser mænd i et fag, kan det være sværere at forestille sig selv der.",
+              "I kan også tale om, om unge kvinder bliver mødt anderledes i traditionelle mandefag, og om det kan afholde nogen fra at vælge dem.",
+              "Opfølgning: Hvad skulle der til, for at flere unge kvinder faktisk havde lyst til at vælge de fag?"
+            ]
+          },
+          {
+            text: "Er det ikke fair nok, at mænd generelt tjener mere end kvinder, de har jo mindre fravær fra arbejdsmarkedet set over et helt arbejdsliv?",
+            help: [
+              "Det her spørgsmål lægger op til diskussion, så prøv at undersøge påstanden i stedet for bare at sige ja eller nej.",
+              "Tænk over, hvorfor nogen har mere fravær: barsel, børn, deltid, omsorgsarbejde eller noget andet.",
+              "Nogle vil mene, at løn bør handle om arbejdet her og nu. Andre vil pege på, at arbejdsliv og familieliv hænger sammen.",
+              "Et eksempel kunne være: Hvis kvinder oftere tager ansvar hjemme, er det så et frit valg eller en gammel rollefordeling?",
+              "Opfølgning: Er det fair at forklare lønforskelle med personlige valg, hvis valgene også påvirkes af normer og forventninger?"
+            ]
+          },
+          {
+            text: "Udtrykket «lige løn for lige arbejde» kan de fleste blive enige om. Er det også sådan i virkeligheden? Diskutér.",
+            help: [
+              "Her skal I tale om forskellen mellem et princip og virkeligheden.",
+              "Tænk over, om det kun handler om præcis samme job, eller også om hvordan forskellige typer arbejde bliver værdisat.",
+              "Eksempel: Hvis fag med mange kvinder generelt lønnes lavere end fag med mange mænd, er det så også en del af problemet?",
+              "I kan også tale om tillæg, anciennitet, forhandling, arbejdstid og muligheder for at stige i løn.",
+              "Opfølgning: Hvornår er noget egentlig 'lige arbejde' – og hvem bestemmer det?"
+            ]
+          },
+          {
+            text: "Danmark halter stadig bagefter andre europæiske lande mht. kvinder i lederstillinger. Kan man ved hjælp af kvoter sikre en mere ligelig fordeling af mandlige og kvindelige ledere? Diskutér.",
+            help: [
+              "Spørgsmålet handler om, hvordan man skaber forandring, hvis udviklingen går langsomt.",
+              "Kvoter betyder, at man sætter mål eller krav til fordelingen. Nogle ser det som et nødvendigt skub. Andre ser det som uretfærdigt.",
+              "Et eksempel: Hvis mænd i mange år har fyldt mest i toppen, kan kvoter så være en måde at bryde et gammelt mønster på?",
+              "Modargumentet kan være, at man bør vælges på kvalifikationer alene. Men så kan man også spørge, om det allerede sker i dag.",
+              "Opfølgning: Er kvoter en hjælp til ligestilling – eller skaber de bare nye problemer?"
+            ]
+          },
+          {
+            text: "Der er efterhånden mange kvindelige politibetjente. Er der opgaver i politiarbejdet som hhv. mænd eller kvinder er bedst til? Hvilke kunne det være?",
+            help: [
+              "Det her spørgsmål handler om, om vi forbinder bestemte egenskaber med køn – og om det er rimeligt.",
+              "Tænk over styrke, kommunikation, konflikthåndtering, autoritet, empati og samarbejde.",
+              "Et eksempel: Nogle vil måske sige, at mænd er bedre til fysisk magt, mens kvinder er bedre til samtale. Men passer det altid?",
+              "I kan også tale om, om det giver mening at dele opgaver op efter køn, eller om det handler mere om den enkelte person.",
+              "Opfølgning: Hvad mister man, hvis man automatisk tror, at bestemte opgaver passer bedst til ét køn?"
+            ]
+          },
+          {
+            text: "Hvordan får man flere mænd til at vælge traditionelle kvindefag og flere kvinder til at vælge traditionelle mandefag?",
+            help: [
+              "Her handler det om, hvorfor uddannelser og job stadig ofte er delt op efter køn.",
+              "Tænk over rollemodeller, praktikpladser, tone på arbejdspladsen, fordomme, sprog og forventninger hjemmefra.",
+              "Et eksempel: Hvis en ung mand vil være pædagog eller SOSU, eller en ung kvinde vil være mekaniker, hvad kan så gøre det lettere eller sværere?",
+              "I kan også tale om, om det kun handler om information – eller om miljø og kultur betyder lige så meget.",
+              "Opfølgning: Hvad ville faktisk få flere unge til at turde vælge utraditionelt?"
+            ]
+          },
+          {
+            text: "Flere unge kvinder end unge mænd gennemfører en ungdomsuddannelse. Hvad kan årsagen være?",
+            help: [
+              "Her skal I prøve at tænke i forklaringer – ikke bare i biologiske forskelle.",
+              "Tænk over skolekultur, motivation, forventninger, modenhed, rollemodeller, støtte hjemmefra og synet på uddannelse.",
+              "Et eksempel: Føler nogle unge mænd sig mindre hjemme i skolen? Bliver unge kvinder tidligere trænet i at være pligtopfyldende?",
+              "I kan også tale om, om skolen passer bedre til nogle typer elever end andre.",
+              "Opfølgning: Hvem har ansvaret for at ændre udviklingen – eleverne selv, skolen, familien eller samfundet?"
+            ]
+          },
+          {
+            text: "Unge kvinder dominerer efterhånden hele uddannelsessystemet – især inden for lange videregående uddannelser. Hvad betyder det for samfundet?",
+            help: [
+              "Spørgsmålet handler om, hvad det kan føre til, hvis uddannelsesmønstrene ændrer sig meget.",
+              "Tænk over arbejde, løn, familieliv, status og hvem der får adgang til bestemte job og positioner.",
+              "Et eksempel: Hvis flere kvinder end mænd tager lange uddannelser, hvordan kan det så påvirke fremtidens arbejdsmarked og parforhold?",
+              "I kan også tale om, om det er et problem i sig selv – eller kun et problem, hvis unge mænd bliver hægtet af.",
+              "Opfølgning: Hvad burde samfundet især være opmærksom på i den udvikling?"
+            ]
+          }
+        ]
+      },
+
+      familieHverdagslivRelationer: {
+        title: "Familie, hverdagsliv og relationer",
+        dilemmas: [
+          {
+            text: "Hvad er den største udfordring i forhold til ligestilling i hjemmet?",
+            help: [
+              "Her handler det om hverdagen derhjemme: hvem gør hvad, og hvem tager ansvar for hvad.",
+              "Tænk på madlavning, rengøring, indkøb, børn, planlægning, økonomi og det usynlige arbejde med at huske ting.",
+              "Et eksempel: To personer kan godt begge have travlt, men den ene kan stadig ende med at have det største ansvar derhjemme.",
+              "I kan også tale om, om man lærer bestemte roller hjemmefra, og om de er svære at ændre senere.",
+              "Opfølgning: Hvad er sværest at ændre – vaner, forventninger eller fordelingen af tid og ansvar?"
+            ]
+          },
+          {
+            text: "Hvordan er rollefordelingen hjemme hos jer? Spejler du dig i dine forældre?",
+            help: [
+              "Spørgsmålet handler om, hvad vi tager med os hjemmefra – også uden at tænke over det.",
+              "Tænk over, hvem der typisk laver mad, gør rent, reparerer ting, bestemmer, trøster, planlægger eller tjener mest.",
+              "Det er ikke sikkert, at man gør det samme som sine forældre – men mange opdager, at hjemmet påvirker deres forventninger.",
+              "Et eksempel: Hvis man er vokset op med, at mor tog sig af det meste derhjemme, kan det komme til at føles normalt.",
+              "Opfølgning: Er der noget fra jeres hjem, I gerne vil gøre anderledes i jeres eget voksenliv?"
+            ]
+          },
+          {
+            text: "Du vil på rygsækrejse, når du er færdiguddannet. Er der nogle grænser for, hvor du vil rejse hen, alt efter om du rejser alene, med en ven af samme køn eller en ven af modsat køn? Uddyb.",
+            help: [
+              "Her handler det om frihed, tryghed og køn.",
+              "Tænk over, om man vurderer risiko forskelligt alt efter køn, rejsemål og hvem man rejser med.",
+              "Et eksempel: Ville en ung kvinde og en ung mand få de samme råd hjemmefra, hvis de ville rejse alene?",
+              "I kan også tale om, om frygt og forsigtighed handler om virkelige erfaringer, normer eller begge dele.",
+              "Opfølgning: Hvor går grænsen mellem at passe på sig selv og at blive begrænset af andres forventninger?"
+            ]
+          },
+          {
+            text: "Når du går i byen i weekenden, oplever du så, at der er forskel på, hvad unge mænd og unge kvinder kan og ikke kan?",
+            help: [
+              "Spørgsmålet handler om normer, frihed og dobbeltstandarder i nattelivet.",
+              "Tænk over tøj, flirt, alkohol, adfærd, rygter, sikkerhed og hvem der får skylden, hvis noget går galt.",
+              "Et eksempel: Bliver den samme opførsel vurderet forskelligt, alt efter om det er en ung mand eller en ung kvinde, der gør det?",
+              "I kan også tale om, om nogle føler sig mere frie, mens andre hele tiden skal tænke på at passe på sig selv.",
+              "Opfølgning: Er forskellene bare 'sådan det er', eller er det noget, man kan ændre på?"
+            ]
+          },
+          {
+            text: "Er det kvinderne, der skal lære at sige fra. Eller er det mændene, der skal opføre sig ordentligt?",
+            help: [
+              "Det her spørgsmål er et klassisk enten-eller, men måske er virkeligheden mere kompleks.",
+              "Tænk over forskellen på ansvar, forebyggelse og skyld. Hvem har ansvaret for egne handlinger? Og hvem får ofte ansvaret for at undgå problemer?",
+              "Et eksempel: Hvis man siger til unge kvinder, at de bare skal sige tydeligere fra, lægger man så for meget ansvar over på dem?",
+              "På den anden side kan man også tale om, at alle skal kunne sætte grænser. Men det ændrer ikke ved, at andre stadig skal respektere dem.",
+              "Opfølgning: Hvad er forskellen på at lære nogen at passe på sig selv og på at lægge ansvaret det forkerte sted?"
+            ]
+          },
+          {
+            text: "Hvad ser du som den vigtigste konsekvens af, at der er indført tvungen barselsorlov til mænd?",
+            help: [
+              "Spørgsmålet handler om både familie, arbejdsliv og ligestilling.",
+              "Tænk over, hvad der kan ændre sig hjemme, hvis fædre tager mere barsel: tilknytning til barnet, fordeling af ansvar, forholdet mellem forældrene og synet på farrollen.",
+              "Det kan også have betydning på arbejdsmarkedet, hvis barsel ikke længere mest forbindes med kvinder.",
+              "Et eksempel: Hvis både mænd og kvinder forventes at kunne være væk fra jobbet pga. barsel, kan det ændre arbejdsgiveres syn på ansatte.",
+              "Opfølgning: Hvem får mest ud af den ændring – barnet, faren, moren eller arbejdsmarkedet?"
+            ]
+          },
+          {
+            text: "I slutningen af 1800-tallet var det en selvfølge, at børnene var hos faderen i tilfælde af skilsmisse. Hvordan ser det ud i dag?",
+            help: [
+              "Her handler det om, hvordan synet på forældreroller har ændret sig over tid.",
+              "Tænk over, hvem man i dag forbinder mest med omsorg, hverdag og børn efter en skilsmisse – og om det er lige fordelt.",
+              "Et eksempel: Er det stadig mest mor, der forventes at have styr på børnene? Eller er farrollen blevet stærkere?",
+              "I kan også tale om, om lovgivning, kultur og forventninger altid følges ad.",
+              "Opfølgning: Er der i dag reel ligestilling mellem mødre og fædre efter skilsmisse?"
+            ]
+          }
+        ]
+      },
+
+      ligestillingISamfundet: {
+        title: "Ligestilling i samfundet",
+        dilemmas: [
+          {
+            text: "På jeres ungdomsuddannelse er I da ligestillede uanset etnisk og social baggrund? Hvordan er det mon, når I efter endt uddannelse skal ud at søge job?",
+            help: [
+              "Spørgsmålet handler om, om alle reelt mødes ens – ikke bare om der formelt gælder de samme regler for alle.",
+              "Tænk over, om navn, hudfarve, køn, accent, bopæl eller forældres baggrund kan påvirke, hvordan man bliver mødt.",
+              "På skolen kan det handle om forventninger, tone eller hvem der føler sig mest hjemme. På arbejdsmarkedet kan det handle om, hvem der bliver kaldt til samtale.",
+              "Et eksempel: Tror I, to ansøgninger bliver læst ens, hvis navnene signalerer noget forskelligt?",
+              "Opfølgning: Hvad betyder mest for, om man føler sig ligestillet – reglerne eller den måde, man faktisk bliver behandlet på?"
+            ]
+          },
+          {
+            text: "Folketinget har besluttet at indføre kvindelig værnepligt pr. 1. juli 2025. Tror du, at den kvindelige værnepligt kommer til at forbedre ligestillingen i Danmark?",
+            help: [
+              "Spørgsmålet handler om, om ligestilling også betyder lige pligter – ikke kun lige rettigheder.",
+              "Nogle vil mene, at det er mere ligestillet, når både mænd og kvinder kan blive indkaldt. Andre vil mene, at det ikke i sig selv løser større ligestillingsproblemer.",
+              "Tænk også over, om værnepligt handler om symbolik, forsvar, ansvar eller kønsroller.",
+              "Et eksempel: Gør det en forskel for synet på kvinder, hvis de også forbindes med forsvar og militær?",
+              "Opfølgning: Er det et vigtigt skridt for ligestilling – eller mest et principspørgsmål?"
+            ]
+          },
+          {
+            text: "Var der ligestilling i din folkeskole mht. køn, social baggrund og etnicitet?",
+            help: [
+              "Her skal I tænke på jeres egne erfaringer: Følte alle sig lige meget med? Blev alle mødt med samme forventninger?",
+              "Tænk over lærernes forventninger, tonen i klassen, hvem der fyldte mest, hvem der blev rettet mest på, og hvem der havde lettest ved at passe ind.",
+              "Et eksempel: Blev unge mænd og unge kvinder behandlet ens? Gjorde baggrund eller navn en forskel? Hvem blev set som dygtige eller besværlige?",
+              "Det er vigtigt at skelne mellem regler og oplevelser. Der kan godt være officielle regler om lighed, selv om hverdagen føles anderledes.",
+              "Opfølgning: Hvad betyder mest for, om en skole føles ligestillet – reglerne, lærerne eller elevernes kultur?"
+            ]
+          },
+          {
+            text: "I dag har vi kun ganske få militærnægtere hvert år. Tror du, at det ændrer sig med indførelsen af kvindelig værnepligt? I givet fald hvorfor?",
+            help: [
+              "Spørgsmålet handler om, om lige pligt også kan ændre holdninger til pligten.",
+              "Tænk over, om flere måske vil stille spørgsmål ved værnepligten, når den gælder begge køn.",
+              "Et eksempel: Hvis noget går fra at være 'noget mænd gør' til 'noget alle kan blive pålagt', kan det ændre debatten.",
+              "I kan også tale om, om modstand mod værnepligt handler om køn, frihed, militær eller personlige værdier.",
+              "Opfølgning: Gør kvindelig værnepligt samfundet mere ligestillet – eller bare mere ens forpligtet?"
+            ]
+          },
+          {
+            text: "I Danmark er der formel ligestilling. Hvorfor er det så vigtigt at undervise i ligestilling?",
+            help: [
+              "Her handler det om forskellen mellem regler på papiret og virkeligheden i hverdagen.",
+              "Formel ligestilling betyder, at loven i princippet giver samme rettigheder. Men det betyder ikke nødvendigvis, at alle oplever de samme muligheder.",
+              "Et eksempel: Man kan godt have samme rettigheder og stadig blive mødt forskelligt i skole, arbejdsliv eller fritid.",
+              "I kan også tale om, om undervisning kan gøre os mere opmærksomme på normer, sprog og vaner, som vi ellers ikke lægger mærke til.",
+              "Opfølgning: Hvis man ikke taler om ligestilling, hvad risikerer man så at overse?"
+            ]
+          }
+        ]
+      }
+    };
+
+    const THEME_KEYS = [
+      "koenNormerSprog",
+      "uddannelseArbejdeMuligheder",
+      "familieHverdagslivRelationer",
+      "ligestillingISamfundet"
+    ];
+
+    (function ensureDilemmaIds() {
+      const prefix = {
+        koenNormerSprog: "k",
+        uddannelseArbejdeMuligheder: "u",
+        familieHverdagslivRelationer: "f",
+        ligestillingISamfundet: "s"
+      };
+      for (const key of THEME_KEYS) {
+        themes[key].dilemmas.forEach((d, i) => {
+          d.id = prefix[key] + (i + 1);
+        });
+      }
+    })();
+
+    var activeScopeKey = "koenNormerSprog";
+    let currentDilemma = null;
+    let usedDilemmaIds = new Set();
+
+    function getAllDilemmas() {
+      return THEME_KEYS.flatMap(themeKey =>
+        themes[themeKey].dilemmas.map(dilemma => ({
+          ...dilemma,
+          themeKey,
+          themeTitle: themes[themeKey].title
+        }))
+      );
+    }
+
+    function getAvailableDilemmas(scopeKey) {
+      if (scopeKey === "alle") {
+        return getAllDilemmas().filter(d => !usedDilemmaIds.has(d.id));
+      }
+
+      return themes[scopeKey].dilemmas
+        .filter(d => !usedDilemmaIds.has(d.id))
+        .map(d => ({
+          ...d,
+          themeKey: scopeKey,
+          themeTitle: themes[scopeKey].title
+        }));
+    }
+
+    function getRemainingCount(scopeKey) {
+      return getAvailableDilemmas(scopeKey).length;
+    }
+
+    function setActiveTheme(scopeKey) {
+      activeScopeKey = scopeKey;
+
+      document.querySelectorAll(".theme-button").forEach(button => {
+        button.classList.remove("active");
+      });
+
+      const activeButton = document.getElementById("themeButton-" + scopeKey);
+      if (activeButton) {
+        activeButton.classList.add("active");
+      }
+
+      const label = scopeKey === "alle" ? "Alle temaer" : themes[scopeKey].title;
+      document.getElementById("currentTheme").textContent = "Aktivt tema: " + label;
+    }
+
+    function updateStatuses() {
+      for (const key of THEME_KEYS) {
+        const el = document.getElementById("status-" + key);
+        if (!el) continue;
+        const n = getRemainingCount(key);
+        if (n === 0) {
+          el.textContent = "Ingen dilemmaer tilbage";
+        } else if (n === 1) {
+          el.textContent = "1 dilemma tilbage";
+        } else {
+          el.textContent = n + " dilemmaer tilbage";
+        }
+      }
+
+      const allEl = document.getElementById("status-alle");
+      const allCount = getRemainingCount("alle");
+      if (allCount === 0) {
+        allEl.textContent = "Ingen dilemmaer tilbage";
+      } else if (allCount === 1) {
+        allEl.textContent = "1 dilemma tilbage";
+      } else {
+        allEl.textContent = allCount + " dilemmaer tilbage";
+      }
+    }
+
+    function openDilemmaModal() {
+      const modal = document.getElementById("dilemmaModal");
+      if (!modal) return;
+      modal.classList.add("dilemma-modal-backdrop--open");
+      modal.setAttribute("aria-hidden", "false");
+      document.body.classList.add("dilemma-modal-open");
+    }
+
+    function closeDilemmaModal() {
+      const modal = document.getElementById("dilemmaModal");
+      if (!modal) return;
+      modal.classList.remove("dilemma-modal-backdrop--open");
+      modal.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("dilemma-modal-open");
+    }
+
+    function drawFromScope(scopeKey) {
+      closeDilemmaModal();
+
+      setActiveTheme(scopeKey);
+      document.getElementById("helpBox").style.display = "none";
+      document.getElementById("helpContent").innerHTML = "";
+
+      const available = getAvailableDilemmas(scopeKey);
+
+      if (available.length === 0) {
+        currentDilemma = null;
+        document.getElementById("dilemmaText").textContent =
+          scopeKey === "alle"
+            ? "Alle dilemmaer er brugt. I kan nulstille og starte forfra."
+            : "Alle dilemmaer i dette tema er brugt. I kan vælge et andet tema eller nulstille.";
+        updateStatuses();
+        openDilemmaModal();
+        return;
+      }
+
+      const randomIndex = Math.floor(Math.random() * available.length);
+      const chosen = available[randomIndex];
+      usedDilemmaIds.add(chosen.id);
+      currentDilemma = chosen;
+      document.getElementById("dilemmaText").textContent = chosen.text;
+      updateStatuses();
+      openDilemmaModal();
+    }
+
+    function toggleHelp() {
+      if (!currentDilemma) return;
+
+      const box = document.getElementById("helpBox");
+      const content = document.getElementById("helpContent");
+
+      if (box.style.display === "block") {
+        box.style.display = "none";
+        return;
+      }
+
+      content.innerHTML =
+        "<ul>" +
+        currentDilemma.help.map(item => "<li>" + item + "</li>").join("") +
+        "</ul>";
+
+      box.style.display = "block";
+    }
+
+    function resetDilemma() {
+      usedDilemmaIds = new Set();
+      currentDilemma = null;
+
+      document.getElementById("dilemmaText").textContent =
+        "Klik på et tema for at trække et dilemma.";
+      document.getElementById("helpBox").style.display = "none";
+      document.getElementById("helpContent").innerHTML = "";
+
+      closeDilemmaModal();
+      updateStatuses();
+    }
+
+    updateStatuses();
+    setActiveTheme("koenNormerSprog");
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      const modal = document.getElementById("dilemmaModal");
+      if (modal && modal.classList.contains("dilemma-modal-backdrop--open")) {
+        closeDilemmaModal();
+      }
+    });
+  </script>
+</body>
+</html>
